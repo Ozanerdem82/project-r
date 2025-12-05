@@ -11,12 +11,18 @@ class Config:
     # Flask Core
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-this'
     
-    # Database
+    # Database - PostgreSQL (Production) / SQLite (Development)
     db_uri = os.environ.get('DATABASE_URL')
-    if db_uri and db_uri.startswith('postgres://'):
-        db_uri = db_uri.replace('postgres://', 'postgresql://', 1)
-    SQLALCHEMY_DATABASE_URI = db_uri or \
-        'sqlite:///' + os.path.join(os.path.abspath(os.path.dirname(__file__)), 'instance', 'project_r.db')
+    if db_uri:
+        # Render.com PostgreSQL URL fix: postgres:// -> postgresql://
+        if db_uri.startswith('postgres://'):
+            db_uri = db_uri.replace('postgres://', 'postgresql://', 1)
+        SQLALCHEMY_DATABASE_URI = db_uri
+    else:
+        # Development: SQLite
+        SQLALCHEMY_DATABASE_URI = 'sqlite:///' + os.path.join(
+            os.path.abspath(os.path.dirname(__file__)), 'instance', 'project_r.db'
+        )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ECHO = False
     

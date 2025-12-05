@@ -1,6 +1,6 @@
-"""
+﻿"""
 Project-R - Application Factory
-Flask uygulama fabrikası ve extension'ların başlatılması
+Flask uygulama fabrikasÄ± ve extension'larÄ±n baÅŸlatÄ±lmasÄ±
 """
 from flask import Flask
 from flask_login import LoginManager
@@ -27,38 +27,38 @@ def create_app(config_name='default'):
     """
     app = Flask(__name__)
     
-    # Yapılandırmayı yükle
+    # YapÄ±landÄ±rmayÄ± yÃ¼kle
     app.config.from_object(config[config_name])
     
-    # Extension'ları başlat
+    # Extension'larÄ± baÅŸlat
     db.init_app(app)
     migrate.init_app(app, db)
     mail.init_app(app)
     login_manager.init_app(app)
     
-    # Login Manager Ayarları
+    # Login Manager AyarlarÄ±
     login_manager.login_view = 'auth.login'
-    login_manager.login_message = 'Lütfen bu sayfaya erişmek için giriş yapın.'
+    login_manager.login_message = 'LÃ¼tfen bu sayfaya eriÅŸmek iÃ§in giriÅŸ yapÄ±n.'
     login_manager.login_message_category = 'info'
     
     @login_manager.user_loader
     def load_user(user_id):
-        """Flask-Login için kullanıcı yükleme callback'i"""
+        """Flask-Login iÃ§in kullanÄ±cÄ± yÃ¼kleme callback'i"""
         return User.query.get(int(user_id))
     
     # Blueprint'leri kaydet
     register_blueprints(app)
     
-    # Error handler'ları kaydet
+    # Error handler'larÄ± kaydet
     register_error_handlers(app)
     
-    # Template context processor'ları kaydet
+    # Template context processor'larÄ± kaydet
     register_template_helpers(app)
     
-    # Shell context (flask shell için)
+    # Shell context (flask shell iÃ§in)
     @app.shell_context_processor
     def make_shell_context():
-        """Flask shell için otomatik import'lar"""
+        """Flask shell iÃ§in otomatik import'lar"""
         from app.models import User, Customer, Service, Appointment
         return {
             'db': db,
@@ -108,7 +108,7 @@ def register_template_helpers(app):
     
     @app.context_processor
     def utility_processor():
-        """Tüm template'lerde kullanılabilir yardımcı fonksiyonlar"""
+        """TÃ¼m template'lerde kullanÄ±labilir yardÄ±mcÄ± fonksiyonlar"""
         return {
             'now': datetime.utcnow,
             'app_name': 'Project-R',
@@ -117,14 +117,21 @@ def register_template_helpers(app):
     
     @app.template_filter('datetime')
     def format_datetime(value, format='%d.%m.%Y %H:%M'):
-        """Datetime formatı için custom filter"""
+        """Datetime formatÄ± iÃ§in custom filter"""
         if value is None:
             return ''
         return value.strftime(format)
     
     @app.template_filter('currency')
     def format_currency(value):
-        """Para birimi formatı"""
+        """Para birimi formatÄ±"""
         if value is None:
-            return '0,00 ₺'
-        return f'{value:,.2f} ₺'.replace(',', 'X').replace('.', ',').replace('X', '.')
+            return '0,00 â‚º'
+        return f'{value:,.2f} â‚º'.replace(',', 'X').replace('.', ',').replace('X', '.')
+
+
+    # Create database tables (Production için gerekli)
+    with app.app_context():
+        db.create_all()
+
+    return app
