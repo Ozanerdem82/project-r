@@ -11,7 +11,7 @@ from app.main import booking_routes
 @main_bp.route('/')
 def index():
     """Ana sayfa / Landing page"""
-    return render_template('main/index.html')
+    return render_template('landing.html')
 
 
 @main_bp.route('/about')
