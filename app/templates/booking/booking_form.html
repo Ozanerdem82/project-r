@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Randevu Al - {{ service.name }} | {{ business.business_name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/tr.js"></script>
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen pb-20">
+        <!-- Header -->
+        <div class="bg-white shadow-sm sticky top-0 z-10">
+            <div class="max-w-4xl mx-auto px-4 py-4 flex items-center">
+                <a href="{{ url_for('main.booking_profile', slug=business.slug) }}" 
+                   class="mr-4 text-gray-600 hover:text-gray-900">
+                    <i class="fas fa-arrow-left text-xl"></i>
+                </a>
+                <div>
+                    <h1 class="text-lg font-semibold text-gray-900">{{ service.name }}</h1>
+                    <p class="text-sm text-gray-600">{{ business.business_name }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="max-w-4xl mx-auto px-4 py-6">
+            <!-- Service Info -->
+            <div class="bg-white rounded-lg p-6 shadow-sm mb-6">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h2 class="text-xl font-bold text-gray-900 mb-2">{{ service.name }}</h2>
+                        {% if service.description %}
+                        <p class="text-gray-600 mb-4">{{ service.description }}</p>
+                        {% endif %}
+                        <div class="flex items-center gap-6 text-sm text-gray-600">
+                            <span>
+                                <i class="far fa-clock mr-2"></i>{{ service.duration }} dakika
+                            </span>
+                            <span>
+                                <i class="fas fa-tag mr-2"></i>{{ "%.0f"|format(service.price) }} ₺
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Form -->
+            <form id="bookingForm" method="POST" action="{{ url_for('main.booking_submit', slug=business.slug, service_id=service.id) }}">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Left: Date & Time Selection -->
+                    <div>
+                        <div class="bg-white rounded-lg p-6 shadow-sm mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                                <i class="far fa-calendar mr-2"></i>Tarih ve Saat Seçin
+                            </h3>
+                            
+                            <!-- Date Picker -->
+                            <div class="mb-6">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Tarih</label>
+                                <input type="text" 
+                                       id="datePicker" 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
+                                       placeholder="Bir tarih seçin"
+                                       readonly>
+                            </div>
+
+                            <!-- Time Slots -->
+                            <div id="timeSlotsContainer">
+                                <label class="block text-sm font-medium text-gray-700 mb-3">Saat</label>
+                                <div id="timeSlots" class="grid grid-cols-3 gap-2">
+                                    <p class="col-span-3 text-center text-gray-500 py-8">
+                                        <i class="far fa-calendar-alt text-3xl mb-2"></i><br>
+                                        Lütfen önce bir tarih seçin
+                                    </p>
+                                </div>
+                            </div>
+
+                            <input type="hidden" name="appointment_datetime" id="appointmentDateTime" required>
+                        </div>
+                    </div>
+
+                    <!-- Right: Customer Info -->
+                    <div>
+                        <div class="bg-white rounded-lg p-6 shadow-sm">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                                <i class="far fa-user mr-2"></i>Kişisel Bilgiler
+                            </h3>
+                            
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        Ad Soyad *
+                                    </label>
+                                    <input type="text" 
+                                           name="full_name" 
+                                           required
+                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                           placeholder="Ad ve soyadınız">
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        Telefon *
+                                    </label>
+                                    <input type="tel" 
+                                           name="phone" 
+                                           required
+                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                           placeholder="05xx xxx xx xx">
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        E-posta (Opsiyonel)
+                                    </label>
+                                    <input type="email" 
+                                           name="email"
+                                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                           placeholder="ornek@email.com">
+                                </div>
+
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        Not (Opsiyonel)
+                                    </label>
+                                    <textarea name="notes"
+                                              rows="3"
+                                              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                                              placeholder="Eklemek istediğiniz not..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button (Fixed at bottom on mobile) -->
+                        <div class="mt-6">
+                            <button type="submit" 
+                                    id="submitBtn"
+                                    disabled
+                                    class="w-full bg-blue-600 text-white py-4 rounded-lg font-semibold text-lg shadow-lg hover:bg-blue-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed">
+                                <i class="fas fa-check-circle mr-2"></i>Randevuyu Onayla
+                            </button>
+                            <p class="text-xs text-gray-500 text-center mt-2">
+                                Lütfen tarih, saat ve bilgilerinizi doldurun
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="fixed top-20 right-4 z-50 space-y-2">
+            {% for category, message in messages %}
+            <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded shadow-lg max-w-md">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-circle text-red-500 mr-3"></i>
+                    <p class="text-sm text-red-800">{{ message }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <script>
+        const slug = '{{ business.slug }}';
+        const serviceId = {{ service.id }};
+        let selectedDate = null;
+        let selectedTime = null;
+
+        // Flatpickr initialization
+        const datePicker = flatpickr('#datePicker', {
+            locale: 'tr',
+            minDate: 'today',
+            maxDate: new Date().fp_incr(60), // 60 gün sonrasına kadar
+            disable: [
+                function(date) {
+                    // Cumartesi (6) ve Pazar (0) kapalı (isteğe göre değiştirilebilir)
+                    return (date.getDay() === 0 || date.getDay() === 6);
+                }
+            ],
+            onChange: function(selectedDates, dateStr, instance) {
+                if (selectedDates.length > 0) {
+                    selectedDate = selectedDates[0];
+                    loadTimeSlots();
+                }
+            }
+        });
+
+        // Load available time slots
+        function loadTimeSlots() {
+            const year = selectedDate.getFullYear();
+            const month = String(selectedDate.getMonth() + 1).padStart(2, '0');
+            const day = String(selectedDate.getDate()).padStart(2, '0');
+            const dateStr = `${year}-${month}-${day}`;
+
+            const timeSlots = document.getElementById('timeSlots');
+            timeSlots.innerHTML = '<p class="col-span-3 text-center text-gray-500 py-4"><i class="fas fa-spinner fa-spin"></i> Yükleniyor...</p>';
+
+            fetch(`/${slug}/book/${serviceId}/available-slots?date=${dateStr}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.slots && data.slots.length > 0) {
+                        timeSlots.innerHTML = '';
+                        data.slots.forEach(slot => {
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = 'time-slot py-3 px-4 border-2 border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:border-blue-500 hover:bg-blue-50 hover:text-blue-600 transition-colors';
+                            btn.textContent = slot.time;
+                            btn.dataset.datetime = slot.datetime;
+                            btn.onclick = () => selectTimeSlot(btn);
+                            timeSlots.appendChild(btn);
+                        });
+                    } else {
+                        timeSlots.innerHTML = '<p class="col-span-3 text-center text-gray-500 py-8"><i class="far fa-frown text-3xl mb-2"></i><br>Bu tarihte müsait saat bulunmamaktadır</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    timeSlots.innerHTML = '<p class="col-span-3 text-center text-red-500 py-4">Bir hata oluştu. Lütfen tekrar deneyin.</p>';
+                });
+        }
+
+        // Select time slot
+        function selectTimeSlot(btn) {
+            // Remove selection from all buttons
+            document.querySelectorAll('.time-slot').forEach(b => {
+                b.classList.remove('border-blue-600', 'bg-blue-600', 'text-white');
+                b.classList.add('border-gray-200', 'text-gray-700');
+            });
+
+            // Add selection to clicked button
+            btn.classList.remove('border-gray-200', 'text-gray-700');
+            btn.classList.add('border-blue-600', 'bg-blue-600', 'text-white');
+
+            selectedTime = btn.dataset.datetime;
+            document.getElementById('appointmentDateTime').value = selectedTime;
+
+            // Enable submit button
+            checkFormValidity();
+        }
+
+        // Check form validity
+        function checkFormValidity() {
+            const submitBtn = document.getElementById('submitBtn');
+            const fullName = document.querySelector('[name="full_name"]').value;
+            const phone = document.querySelector('[name="phone"]').value;
+            const datetime = document.getElementById('appointmentDateTime').value;
+
+            if (fullName && phone && datetime) {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('bg-gray-300', 'cursor-not-allowed');
+                submitBtn.classList.add('bg-blue-600');
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.classList.add('bg-gray-300', 'cursor-not-allowed');
+                submitBtn.classList.remove('bg-blue-600');
+            }
+        }
+
+        // Listen to form inputs
+        document.querySelector('[name="full_name"]').addEventListener('input', checkFormValidity);
+        document.querySelector('[name="phone"]').addEventListener('input', checkFormValidity);
+
+        // Auto-hide flash messages
+        setTimeout(() => {
+            const flashMessages = document.querySelectorAll('.fixed > div');
+            flashMessages.forEach(msg => {
+                msg.style.transition = 'opacity 0.5s';
+                msg.style.opacity = '0';
+                setTimeout(() => msg.remove(), 500);
+            });
+        }, 5000);
+    </script>
+</body>
+</html>

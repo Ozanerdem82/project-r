@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ business.business_name }} - Randevu Al</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen">
+        <!-- Header -->
+        <div class="bg-white shadow-sm">
+            <div class="max-w-2xl mx-auto px-4 py-8 text-center">
+                {% if business.logo_url %}
+                <div class="mb-4">
+                    <img src="{{ url_for('static', filename=business.logo_url) }}" 
+                         alt="{{ business.business_name }}" 
+                         class="w-24 h-24 mx-auto rounded-full object-cover shadow-md">
+                </div>
+                {% else %}
+                <div class="w-24 h-24 mx-auto mb-4 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-md">
+                    <span class="text-3xl font-bold text-white">
+                        {{ business.business_name[0]|upper }}
+                    </span>
+                </div>
+                {% endif %}
+                
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">
+                    {{ business.business_name }}
+                </h1>
+                
+                {% if business.profession %}
+                <p class="text-gray-600 mb-2">
+                    <i class="fas fa-user-md mr-2"></i>{{ business.profession }}
+                </p>
+                {% endif %}
+                
+                {% if business.phone %}
+                <p class="text-gray-600">
+                    <i class="fas fa-phone mr-2"></i>{{ business.phone }}
+                </p>
+                {% endif %}
+                
+                {% if business.about %}
+                <p class="mt-4 text-gray-700 text-sm max-w-xl mx-auto">
+                    {{ business.about }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Services -->
+        <div class="max-w-2xl mx-auto px-4 py-8">
+            <h2 class="text-2xl font-bold text-gray-900 mb-6 text-center">
+                Hizmet Seçiniz
+            </h2>
+            
+            {% if services %}
+            <div class="space-y-4">
+                {% for service in services %}
+                <a href="{{ url_for('main.booking_form', slug=business.slug, service_id=service.id) }}" 
+                   class="block bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow duration-200 border border-gray-100">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-2">
+                                {{ service.name }}
+                            </h3>
+                            {% if service.description %}
+                            <p class="text-sm text-gray-600 mb-3">
+                                {{ service.description }}
+                            </p>
+                            {% endif %}
+                            <div class="flex items-center gap-4 text-sm text-gray-500">
+                                <span>
+                                    <i class="far fa-clock mr-1"></i>{{ service.duration }} dk
+                                </span>
+                                {% if service.is_online %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                    <i class="fas fa-video mr-1"></i>Online
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="text-right ml-4">
+                            <div class="text-2xl font-bold text-blue-600 mb-1">
+                                {{ "%.0f"|format(service.price) }} ₺
+                            </div>
+                            <div class="inline-flex items-center justify-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors">
+                                Randevu Al
+                                <i class="fas fa-arrow-right ml-2"></i>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-12">
+                <i class="fas fa-calendar-times text-6xl text-gray-300 mb-4"></i>
+                <p class="text-gray-500">Şu anda aktif hizmet bulunmamaktadır.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Footer -->
+        <div class="max-w-2xl mx-auto px-4 py-8 text-center text-sm text-gray-500">
+            <p>Powered by <strong>Project-R</strong></p>
+        </div>
+    </div>
+</body>
+</html>

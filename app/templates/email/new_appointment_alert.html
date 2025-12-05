@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yeni Randevu Bildirimi</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .email-container {
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #10b981;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #10b981;
+            margin: 0;
+            font-size: 28px;
+        }
+        .header .badge {
+            display: inline-block;
+            background-color: #10b981;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+        .alert-box {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        .alert-box h2 {
+            margin: 0 0 10px 0;
+            font-size: 22px;
+        }
+        .alert-box p {
+            margin: 0;
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        .customer-info {
+            background-color: #f0fdf4;
+            border-left: 4px solid #10b981;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 5px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #d1fae5;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #065f46;
+        }
+        .info-value {
+            color: #047857;
+            font-weight: 500;
+        }
+        .appointment-details {
+            background-color: #f9fafb;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-label {
+            font-weight: 600;
+            color: #4b5563;
+        }
+        .detail-value {
+            color: #1f2937;
+            font-weight: 500;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: #10b981;
+            color: #ffffff !important;
+            text-decoration: none;
+            border-radius: 6px;
+            margin: 20px 0;
+            font-weight: 600;
+            text-align: center;
+        }
+        .action-buttons {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            text-align: center;
+            color: #6b7280;
+            font-size: 14px;
+        }
+        .note-box {
+            background-color: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 25px 0;
+            text-align: center;
+        }
+        .stat-item {
+            flex: 1;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #10b981;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="header">
+            <h1>🔔 Yeni Randevu!</h1>
+            <span class="badge">YENİ REZERVASYON</span>
+        </div>
+
+        <div class="alert-box">
+            <h2>{{ customer_name }}</h2>
+            <p>yeni bir randevu oluşturdu</p>
+        </div>
+
+        <div class="customer-info">
+            <h3 style="margin-top: 0; color: #065f46;">👤 Müşteri Bilgileri</h3>
+            <div class="info-row">
+                <span class="info-label">Ad Soyad:</span>
+                <span class="info-value">{{ customer_name }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Telefon:</span>
+                <span class="info-value">{{ customer_phone }}</span>
+            </div>
+            {% if customer_email %}
+            <div class="info-row">
+                <span class="info-label">E-posta:</span>
+                <span class="info-value">{{ customer_email }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="appointment-details">
+            <h3 style="margin-top: 0; color: #1f2937;">📋 Randevu Detayları</h3>
+            <div class="detail-row">
+                <span class="detail-label">📅 Tarih:</span>
+                <span class="detail-value">{{ appointment_date }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">🕐 Saat:</span>
+                <span class="detail-value">{{ appointment_time }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">⏱️ Süre:</span>
+                <span class="detail-value">{{ duration }} dakika</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">💼 Hizmet:</span>
+                <span class="detail-value">{{ service_name }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">💰 Ücret:</span>
+                <span class="detail-value">{{ price }} ₺</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">💳 Ödeme Durumu:</span>
+                <span class="detail-value" style="color: #10b981; font-weight: bold;">✓ Ödendi</span>
+            </div>
+        </div>
+
+        {% if customer_note %}
+        <div class="note-box">
+            <p style="margin: 0 0 5px 0;"><strong>📝 Müşteri Notu:</strong></p>
+            <p style="margin: 0; font-style: italic;">{{ customer_note }}</p>
+        </div>
+        {% endif %}
+
+        <div class="action-buttons">
+            <a href="{{ dashboard_url }}" class="button">🎯 Randevuyu Görüntüle</a>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value">{{ today_appointments }}</div>
+                <div class="stat-label">Bugünkü Randevular</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">{{ pending_appointments }}</div>
+                <div class="stat-label">Bekleyen</div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>Hızlı Eylemler:</strong></p>
+            <p>Dashboard'unuzdan randevuyu yönetebilir, müşteriyle iletişime geçebilir veya gerekirse iptal edebilirsiniz.</p>
+            <hr style="margin: 20px 0; border: none; border-top: 1px solid #e5e7eb;">
+            <p>Bu e-posta otomatik olarak gönderilmiştir.</p>
+            <p style="margin-top: 15px; font-size: 12px;">
+                Powered by <strong>Project-R</strong> - Profesyonel İşletme Yönetim Sistemi
+            </p>
+        </div>
+    </div>
+</body>
+</html>

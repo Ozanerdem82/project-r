@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Randevu Onayı</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .email-container {
+            background-color: #ffffff;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #4f46e5;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #4f46e5;
+            margin: 0;
+            font-size: 28px;
+        }
+        .header p {
+            color: #6b7280;
+            margin: 10px 0 0 0;
+        }
+        .greeting {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #1f2937;
+        }
+        .appointment-details {
+            background-color: #f9fafb;
+            border-left: 4px solid #4f46e5;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 5px;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-label {
+            font-weight: 600;
+            color: #4b5563;
+        }
+        .detail-value {
+            color: #1f2937;
+            font-weight: 500;
+        }
+        .message {
+            margin: 25px 0;
+            line-height: 1.8;
+            color: #4b5563;
+        }
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            text-align: center;
+            color: #6b7280;
+            font-size: 14px;
+        }
+        .button {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: #4f46e5;
+            color: #ffffff !important;
+            text-decoration: none;
+            border-radius: 6px;
+            margin: 20px 0;
+            font-weight: 600;
+        }
+        .contact-info {
+            background-color: #f9fafb;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        .icon {
+            display: inline-block;
+            width: 20px;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-container">
+        <div class="header">
+            <h1>✓ Randevu Onayı</h1>
+            <p>{{ business_name }}</p>
+        </div>
+
+        <div class="greeting">
+            Sayın {{ customer_name }},
+        </div>
+
+        <div class="message">
+            <p><strong>Randevunuz başarıyla oluşturuldu!</strong></p>
+            <p>Aşağıda randevu detaylarınızı bulabilirsiniz:</p>
+        </div>
+
+        <div class="appointment-details">
+            <div class="detail-row">
+                <span class="detail-label">📅 Tarih:</span>
+                <span class="detail-value">{{ appointment_date }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">🕐 Saat:</span>
+                <span class="detail-value">{{ appointment_time }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">⏱️ Süre:</span>
+                <span class="detail-value">{{ duration }} dakika</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">💼 Hizmet:</span>
+                <span class="detail-value">{{ service_name }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">💰 Ücret:</span>
+                <span class="detail-value">{{ price }} ₺</span>
+            </div>
+        </div>
+
+        {% if customer_note %}
+        <div class="message">
+            <p><strong>Notunuz:</strong></p>
+            <p style="font-style: italic; color: #6b7280;">{{ customer_note }}</p>
+        </div>
+        {% endif %}
+
+        <div class="contact-info">
+            <p><strong>İletişim Bilgileri:</strong></p>
+            {% if business_phone %}
+            <p>📞 Telefon: {{ business_phone }}</p>
+            {% endif %}
+            {% if business_email %}
+            <p>✉️ E-posta: {{ business_email }}</p>
+            {% endif %}
+            {% if business_address %}
+            <p>📍 Adres: {{ business_address }}</p>
+            {% endif %}
+        </div>
+
+        <div class="message">
+            <p><strong>Önemli Hatırlatmalar:</strong></p>
+            <ul>
+                <li>Lütfen randevunuza 5 dakika erken gelmeye çalışın.</li>
+                <li>Randevunuzu iptal etmeniz gerekirse lütfen en az 24 saat önceden bildiriniz.</li>
+                <li>Herhangi bir sorunuz olursa bizimle iletişime geçmekten çekinmeyin.</li>
+            </ul>
+        </div>
+
+        <div class="footer">
+            <p>Bu e-posta otomatik olarak gönderilmiştir.</p>
+            <p>&copy; 2025 {{ business_name }}. Tüm hakları saklıdır.</p>
+            <p style="margin-top: 15px; font-size: 12px;">
+                Powered by <strong>Project-R</strong> - Profesyonel İşletme Yönetim Sistemi
+            </p>
+        </div>
+    </div>
+</body>
+</html>

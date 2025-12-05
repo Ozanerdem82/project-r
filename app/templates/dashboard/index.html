@@ -1,0 +1,238 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Genel Bakış - Project-R{% endblock %}
+{% block page_title %}Genel Bakış{% endblock %}
+
+{% block content %}
+<!-- Welcome Section -->
+<div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Hoş Geldiniz, {{ current_user.full_name }} 👋</h1>
+    <p class="text-gray-600 mt-1">İşte bugünkü işletmenizin özet durumu</p>
+</div>
+
+<!-- Stats Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Bugünkü Randevular -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Bugünkü Randevular</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ stats.today_appointments }}</p>
+                <p class="text-xs text-gray-500 mt-2">
+                    <i class="fas fa-calendar-check text-green-500"></i> Aktif randevular
+                </p>
+            </div>
+            <div class="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-calendar-day text-2xl text-blue-600"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bekleyen Onaylar -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Bekleyen Onaylar</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ stats.pending_appointments or 0 }}</p>
+                <p class="text-xs text-gray-500 mt-2">
+                    <i class="fas fa-clock text-yellow-500"></i> Onay bekliyor
+                </p>
+            </div>
+            <div class="w-14 h-14 bg-yellow-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-hourglass-half text-2xl text-yellow-600"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bu Ayki Kazanç -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Bu Ayki Kazanç</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ stats.month_revenue|currency }}</p>
+                <p class="text-xs text-green-600 mt-2">
+                    <i class="fas fa-arrow-up"></i> +12% geçen aya göre
+                </p>
+            </div>
+            <div class="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-lira-sign text-2xl text-green-600"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toplam Müşteri -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm font-medium text-gray-600">Toplam Müşteri</p>
+                <p class="text-3xl font-bold text-gray-900 mt-2">{{ stats.total_customers }}</p>
+                <p class="text-xs text-gray-500 mt-2">
+                    <i class="fas fa-user-plus text-indigo-500"></i> Aktif müşteriler
+                </p>
+            </div>
+            <div class="w-14 h-14 bg-indigo-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-users text-2xl text-indigo-600"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    <a href="#" class="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white rounded-xl p-6 hover:from-indigo-700 hover:to-indigo-800 transition-all shadow-md hover:shadow-lg">
+        <div class="flex items-center">
+            <div class="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center mr-4">
+                <i class="fas fa-plus text-2xl"></i>
+            </div>
+            <div>
+                <h3 class="font-semibold text-lg">Yeni Randevu Ekle</h3>
+                <p class="text-indigo-100 text-sm">Müşteri için randevu oluştur</p>
+            </div>
+        </div>
+    </a>
+
+    <a href="{{ url_for('dashboard.customers') }}" class="bg-gradient-to-r from-green-600 to-green-700 text-white rounded-xl p-6 hover:from-green-700 hover:to-green-800 transition-all shadow-md hover:shadow-lg">
+        <div class="flex items-center">
+            <div class="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center mr-4">
+                <i class="fas fa-user-plus text-2xl"></i>
+            </div>
+            <div>
+                <h3 class="font-semibold text-lg">Yeni Müşteri Ekle</h3>
+                <p class="text-green-100 text-sm">CRM'e müşteri kaydet</p>
+            </div>
+        </div>
+    </a>
+
+    <a href="{{ url_for('dashboard.calendar') }}" class="bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-xl p-6 hover:from-purple-700 hover:to-purple-800 transition-all shadow-md hover:shadow-lg">
+        <div class="flex items-center">
+            <div class="w-12 h-12 bg-white bg-opacity-20 rounded-lg flex items-center justify-center mr-4">
+                <i class="fas fa-calendar-alt text-2xl"></i>
+            </div>
+            <div>
+                <h3 class="font-semibold text-lg">Takvimi Görüntüle</h3>
+                <p class="text-purple-100 text-sm">Tüm randevuları gör</p>
+            </div>
+        </div>
+    </a>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Bugünkü Randevular Tablosu -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-gray-900">Bugünkü Randevular</h2>
+            <span class="text-sm text-gray-500">{{ stats.today_appointments }} randevu</span>
+        </div>
+        <div class="p-6">
+            {% if today_appointments %}
+                <div class="space-y-3">
+                    {% for apt in today_appointments %}
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors border border-gray-200">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                                <span class="text-indigo-700 font-semibold">{{ apt.customer.full_name[0] }}</span>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-gray-900">{{ apt.customer.full_name }}</p>
+                                <p class="text-sm text-gray-600">
+                                    <i class="fas fa-clock text-gray-400"></i> 
+                                    {{ apt.start_time|datetime('%H:%M') }}
+                                    {% if apt.service %} - {{ apt.service.name }}{% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-medium
+                            {% if apt.status == 'confirmed' %}bg-green-100 text-green-700
+                            {% elif apt.status == 'pending' %}bg-yellow-100 text-yellow-700
+                            {% elif apt.status == 'completed' %}bg-blue-100 text-blue-700
+                            {% else %}bg-gray-100 text-gray-700{% endif %}">
+                            {% if apt.status == 'confirmed' %}Onaylandı
+                            {% elif apt.status == 'pending' %}Bekliyor
+                            {% elif apt.status == 'completed' %}Tamamlandı
+                            {% else %}{{ apt.status }}{% endif %}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-12">
+                    <i class="fas fa-calendar-times text-6xl text-gray-300 mb-4"></i>
+                    <p class="text-gray-500 font-medium">Bugün randevunuz yok</p>
+                    <p class="text-sm text-gray-400 mt-1">Yeni randevu eklemek için yukarıdaki butona tıklayın</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Yaklaşan Randevular -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200">
+        <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-gray-900">Yaklaşan Randevular</h2>
+            <a href="{{ url_for('dashboard.appointments') }}" class="text-sm text-indigo-600 hover:text-indigo-700 font-medium">
+                Tümünü Gör <i class="fas fa-arrow-right ml-1"></i>
+            </a>
+        </div>
+        <div class="p-6">
+            {% if upcoming_appointments %}
+                <div class="space-y-3">
+                    {% for apt in upcoming_appointments %}
+                    <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors border border-gray-200">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                                <span class="text-purple-700 font-semibold">{{ apt.customer.full_name[0] }}</span>
+                            </div>
+                            <div>
+                                <p class="font-semibold text-gray-900">{{ apt.customer.full_name }}</p>
+                                <p class="text-sm text-gray-600">
+                                    <i class="fas fa-calendar text-gray-400"></i> 
+                                    {{ apt.start_time|datetime('%d.%m.%Y %H:%M') }}
+                                </p>
+                                {% if apt.service %}
+                                <p class="text-xs text-gray-500 mt-1">{{ apt.service.name }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs font-medium
+                            {% if apt.status == 'confirmed' %}bg-green-100 text-green-700
+                            {% elif apt.status == 'pending' %}bg-yellow-100 text-yellow-700
+                            {% else %}bg-gray-100 text-gray-700{% endif %}">
+                            {% if apt.status == 'confirmed' %}Onaylandı
+                            {% elif apt.status == 'pending' %}Bekliyor
+                            {% else %}{{ apt.status }}{% endif %}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-12">
+                    <i class="fas fa-calendar-plus text-6xl text-gray-300 mb-4"></i>
+                    <p class="text-gray-500 font-medium">Yaklaşan randevu yok</p>
+                    <p class="text-sm text-gray-400 mt-1">Gelecek 7 gün içinde randevu bulunmuyor</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Haftalık Özet -->
+<div class="mt-6 bg-gradient-to-r from-slate-700 to-slate-800 rounded-xl shadow-lg p-6 text-white">
+    <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold">Bu Hafta Özet</h3>
+        <i class="fas fa-chart-bar text-2xl opacity-50"></i>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white bg-opacity-10 rounded-lg p-4">
+            <p class="text-sm text-slate-200">Toplam Randevu</p>
+            <p class="text-2xl font-bold mt-1">{{ stats.week_appointments }}</p>
+        </div>
+        <div class="bg-white bg-opacity-10 rounded-lg p-4">
+            <p class="text-sm text-slate-200">Haftalık Gelir</p>
+            <p class="text-2xl font-bold mt-1">{{ stats.week_revenue|currency }}</p>
+        </div>
+        <div class="bg-white bg-opacity-10 rounded-lg p-4">
+            <p class="text-sm text-slate-200">Aktif Hizmet</p>
+            <p class="text-2xl font-bold mt-1">{{ stats.total_services }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

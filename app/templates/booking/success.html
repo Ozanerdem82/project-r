@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Randevu Başarılı | {{ business.business_name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+    <div class="min-h-screen flex items-center justify-center px-4 py-12">
+        <div class="max-w-md w-full">
+            <!-- Success Icon -->
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-24 h-24 bg-green-100 rounded-full mb-4 animate-bounce">
+                    <i class="fas fa-check-circle text-5xl text-green-600"></i>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">
+                    Randevunuz Alındı!
+                </h1>
+                <p class="text-gray-600">
+                    Talebiniz başarıyla kaydedildi.
+                </p>
+            </div>
+
+            <!-- Appointment Details -->
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4 pb-3 border-b">
+                    Randevu Detayları
+                </h2>
+                
+                <div class="space-y-4">
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0 w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-building text-blue-600"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">İşletme</p>
+                            <p class="font-semibold text-gray-900">{{ business.business_name }}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0 w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-briefcase-medical text-purple-600"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">Hizmet</p>
+                            <p class="font-semibold text-gray-900">{{ appointment.service.name }}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0 w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="far fa-calendar text-green-600"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">Tarih ve Saat</p>
+                            <p class="font-semibold text-gray-900">
+                                {{ appointment.start_time.strftime('%d %B %Y, %A') }}
+                            </p>
+                            <p class="text-sm text-gray-600">
+                                {{ appointment.start_time.strftime('%H:%M') }} - {{ appointment.end_time.strftime('%H:%M') }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0 w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-user text-orange-600"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">Müşteri</p>
+                            <p class="font-semibold text-gray-900">{{ appointment.customer.full_name }}</p>
+                            <p class="text-sm text-gray-600">{{ appointment.customer.phone }}</p>
+                        </div>
+                    </div>
+
+                    {% if appointment.total_price %}
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0 w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center mr-3">
+                            <i class="fas fa-tag text-yellow-600"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs text-gray-500">Ücret</p>
+                            <p class="font-semibold text-gray-900">{{ "%.0f"|format(appointment.total_price) }} ₺</p>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="bg-blue-50 rounded-lg p-4 mt-4">
+                        <div class="flex items-start">
+                            <i class="fas fa-info-circle text-blue-600 mt-0.5 mr-2"></i>
+                            <div class="text-sm text-blue-900">
+                                <p class="font-medium mb-1">Önemli Bilgiler:</p>
+                                <ul class="list-disc list-inside space-y-1 text-blue-800">
+                                    <li>Randevunuz onay bekliyor</li>
+                                    <li>{{ business.business_name }} sizi arayacaktır</li>
+                                    <li>Randevu değişikliği için iletişime geçin</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="space-y-3">
+                <a href="{{ url_for('main.booking_profile', slug=business.slug) }}" 
+                   class="block w-full bg-blue-600 text-white text-center py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Ana Sayfaya Dön
+                </a>
+                
+                {% if business.phone %}
+                <a href="tel:{{ business.phone }}" 
+                   class="block w-full bg-white border-2 border-gray-300 text-gray-700 text-center py-3 rounded-lg font-semibold hover:border-gray-400 transition-colors">
+                    <i class="fas fa-phone mr-2"></i>
+                    İletişime Geç
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- Footer -->
+            <div class="text-center mt-8 text-sm text-gray-500">
+                <p>Randevunuz için teşekkür ederiz!</p>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+        .animate-bounce {
+            animation: bounce 1s ease-in-out 3;
+        }
+    </style>
+</body>
+</html>

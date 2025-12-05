@@ -1,0 +1,382 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Hizmetler & Fiyatlar - Project-R{% endblock %}
+{% block page_title %}Hizmetler & Fiyatlar{% endblock %}
+
+{% block content %}
+<div x-data="servicesManager()">
+    <!-- Header Section -->
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Hizmetlerim</h1>
+            <p class="text-gray-600 mt-1">Sunduğunuz hizmetleri yönetin ve fiyatlandırın</p>
+        </div>
+        <button @click="openAddModal()" 
+                class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium shadow-md hover:shadow-lg transition-all flex items-center">
+            <i class="fas fa-plus mr-2"></i>
+            Yeni Hizmet Ekle
+        </button>
+    </div>
+
+    <!-- Services Grid -->
+    {% if services %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for service in services %}
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-shadow relative overflow-hidden group">
+            <!-- Color Strip -->
+            <div class="absolute top-0 left-0 w-1 h-full" style="background-color: {{ service.color }}"></div>
+            
+            <div class="p-6 pl-8">
+                <!-- Header with Actions -->
+                <div class="flex items-start justify-between mb-3">
+                    <div class="flex-1">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-1">{{ service.name }}</h3>
+                        <div class="flex items-center space-x-2 text-sm text-gray-500">
+                            {% if service.is_online %}
+                                <span class="inline-flex items-center px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
+                                    <i class="fas fa-video mr-1"></i> Online
+                                </span>
+                            {% else %}
+                                <span class="inline-flex items-center px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
+                                    <i class="fas fa-building mr-1"></i> Ofis
+                                </span>
+                            {% endif %}
+                            
+                            {% if service.is_public %}
+                                <span class="inline-flex items-center px-2 py-1 bg-purple-100 text-purple-700 rounded-full text-xs font-medium">
+                                    <i class="fas fa-globe mr-1"></i> Online Rezervasyon
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button @click='openEditModal({{ service.id | tojson }}, {{ service.name | tojson }}, {{ service.description | tojson }}, {{ service.duration }}, {{ service.price }}, {{ service.color | tojson }}, {{ service.is_online | tojson }}, {{ service.is_public | tojson }}, {{ service.requires_deposit | tojson }}, {{ service.deposit_amount }})' 
+                                class="w-8 h-8 bg-blue-100 hover:bg-blue-200 text-blue-600 rounded-lg flex items-center justify-center transition-colors">
+                            <i class="fas fa-edit text-sm"></i>
+                        </button>
+                        <button @click='deleteService({{ service.id }}, {{ service.name | tojson }})' 
+                                class="w-8 h-8 bg-red-100 hover:bg-red-200 text-red-600 rounded-lg flex items-center justify-center transition-colors">
+                            <i class="fas fa-trash text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                {% if service.description %}
+                <p class="text-sm text-gray-600 mb-4 line-clamp-2">{{ service.description }}</p>
+                {% endif %}
+
+                <!-- Info Grid -->
+                <div class="grid grid-cols-2 gap-4 pt-4 border-t border-gray-100">
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">Süre</p>
+                        <p class="text-lg font-semibold text-gray-900">
+                            <i class="fas fa-clock text-gray-400 text-sm mr-1"></i>
+                            {{ service.duration }} dk
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 mb-1">Ücret</p>
+                        <p class="text-lg font-semibold text-gray-900">
+                            <i class="fas fa-lira-sign text-gray-400 text-sm mr-1"></i>
+                            {{ service.price|currency }}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Deposit Info -->
+                {% if service.requires_deposit %}
+                <div class="mt-3 pt-3 border-t border-gray-100">
+                    <p class="text-xs text-amber-600 font-medium">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Kapora: {{ service.deposit_amount|currency }}
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center">
+        <i class="fas fa-hand-holding-usd text-6xl text-gray-300 mb-4"></i>
+        <h3 class="text-lg font-semibold text-gray-900 mb-2">Henüz hizmet eklemediniz</h3>
+        <p class="text-gray-600 mb-6">Müşterilerinize sunduğunuz hizmetleri ekleyerek başlayın</p>
+        <button @click="openAddModal()" 
+                class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium inline-flex items-center">
+            <i class="fas fa-plus mr-2"></i>
+            İlk Hizmeti Ekle
+        </button>
+    </div>
+    {% endif %}
+
+    <!-- Add/Edit Service Modal -->
+    <div x-show="showModal" 
+         x-cloak
+         @click.self="closeModal()"
+         class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div @click.stop 
+             x-show="showModal"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 transform scale-95"
+             x-transition:enter-end="opacity-100 transform scale-100"
+             x-transition:leave="transition ease-in duration-150"
+             x-transition:leave-start="opacity-100 transform scale-100"
+             x-transition:leave-end="opacity-0 transform scale-95"
+             class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            
+            <!-- Modal Header -->
+            <div class="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between rounded-t-2xl">
+                <h3 class="text-xl font-bold text-gray-900" x-text="editMode ? 'Hizmet Düzenle' : 'Yeni Hizmet Ekle'"></h3>
+                <button @click="closeModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <form :action="editMode ? '/dashboard/services/edit/' + editServiceId : '/dashboard/services/add'" 
+                  method="POST" 
+                  class="p-6 space-y-5">
+                
+                <!-- Service Name -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Hizmet Adı <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" 
+                           name="name" 
+                           x-model="formData.name"
+                           required
+                           placeholder="Örn: Diş Temizliği, Terapi Seansı"
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Açıklama
+                    </label>
+                    <textarea name="description" 
+                              x-model="formData.description"
+                              rows="3" 
+                              placeholder="Hizmet hakkında kısa açıklama (müşterilere gösterilecek)"
+                              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"></textarea>
+                </div>
+
+                <!-- Duration & Price -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Süre (Dakika) <span class="text-red-500">*</span>
+                        </label>
+                        <input type="number" 
+                               name="duration" 
+                               x-model="formData.duration"
+                               required 
+                               min="5" 
+                               step="5"
+                               placeholder="30"
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Ücret (₺) <span class="text-red-500">*</span>
+                        </label>
+                        <input type="number" 
+                               name="price" 
+                               x-model="formData.price"
+                               required 
+                               min="0" 
+                               step="0.01"
+                               placeholder="250.00"
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                    </div>
+                </div>
+
+                <!-- Color Picker -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-3">
+                        Takvim Rengi
+                    </label>
+                    <input type="hidden" name="color" x-model="formData.color">
+                    <div class="flex space-x-3">
+                        <template x-for="color in colorPalette" :key="color">
+                            <button type="button"
+                                    @click="formData.color = color"
+                                    :style="'background-color: ' + color"
+                                    :class="formData.color === color ? 'ring-4 ring-offset-2 ring-indigo-500' : ''"
+                                    class="w-12 h-12 rounded-lg shadow-md hover:scale-110 transition-transform">
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Toggles -->
+                <div class="space-y-3 pt-4 border-t border-gray-200">
+                    <!-- Online/Offline -->
+                    <label class="flex items-center justify-between p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                        <div class="flex items-center">
+                            <i class="fas fa-video text-blue-600 text-lg w-6"></i>
+                            <div class="ml-3">
+                                <span class="text-sm font-medium text-gray-900">Online Görüşme</span>
+                                <p class="text-xs text-gray-500">Hizmet online olarak verilecek</p>
+                            </div>
+                        </div>
+                        <input type="hidden" name="is_online" :value="formData.is_online ? 'true' : 'false'">
+                        <button type="button"
+                                @click="formData.is_online = !formData.is_online"
+                                :class="formData.is_online ? 'bg-indigo-600' : 'bg-gray-300'"
+                                class="relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none">
+                            <span :class="formData.is_online ? 'translate-x-5' : 'translate-x-0'"
+                                  class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
+                        </button>
+                    </label>
+
+                    <!-- Public Booking -->
+                    <label class="flex items-center justify-between p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                        <div class="flex items-center">
+                            <i class="fas fa-globe text-purple-600 text-lg w-6"></i>
+                            <div class="ml-3">
+                                <span class="text-sm font-medium text-gray-900">Online Rezervasyon</span>
+                                <p class="text-xs text-gray-500">Müşteriler randevu alabilsin</p>
+                            </div>
+                        </div>
+                        <input type="hidden" name="is_public" :value="formData.is_public ? 'true' : 'false'">
+                        <button type="button"
+                                @click="formData.is_public = !formData.is_public"
+                                :class="formData.is_public ? 'bg-indigo-600' : 'bg-gray-300'"
+                                class="relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none">
+                            <span :class="formData.is_public ? 'translate-x-5' : 'translate-x-0'"
+                                  class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
+                        </button>
+                    </label>
+
+                    <!-- Requires Deposit -->
+                    <label class="flex items-center justify-between p-4 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                        <div class="flex items-center">
+                            <i class="fas fa-hand-holding-usd text-amber-600 text-lg w-6"></i>
+                            <div class="ml-3">
+                                <span class="text-sm font-medium text-gray-900">Kapora Gerekli</span>
+                                <p class="text-xs text-gray-500">Randevu için kapora alınsın</p>
+                            </div>
+                        </div>
+                        <input type="hidden" name="requires_deposit" :value="formData.requires_deposit ? 'true' : 'false'">
+                        <button type="button"
+                                @click="formData.requires_deposit = !formData.requires_deposit"
+                                :class="formData.requires_deposit ? 'bg-indigo-600' : 'bg-gray-300'"
+                                class="relative inline-flex h-6 w-11 flex-shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none">
+                            <span :class="formData.requires_deposit ? 'translate-x-5' : 'translate-x-0'"
+                                  class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"></span>
+                        </button>
+                    </label>
+
+                    <!-- Deposit Amount (conditional) -->
+                    <div x-show="formData.requires_deposit" x-transition class="pl-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Kapora Tutarı (₺)
+                        </label>
+                        <input type="number" 
+                               name="deposit_amount" 
+                               x-model="formData.deposit_amount"
+                               min="0" 
+                               step="0.01"
+                               placeholder="50.00"
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="flex items-center justify-end space-x-3 pt-6 border-t border-gray-200">
+                    <button type="button" 
+                            @click="closeModal()"
+                            class="px-6 py-3 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition-colors">
+                        İptal
+                    </button>
+                    <button type="submit" 
+                            class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-medium shadow-md hover:shadow-lg transition-all">
+                        <i class="fas fa-save mr-2"></i>
+                        <span x-text="editMode ? 'Güncelle' : 'Kaydet'"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function servicesManager() {
+    return {
+        showModal: false,
+        editMode: false,
+        editServiceId: null,
+        formData: {
+            name: '',
+            description: '',
+            duration: 30,
+            price: 0,
+            color: '#3b82f6',
+            is_online: false,
+            is_public: true,
+            requires_deposit: false,
+            deposit_amount: 0
+        },
+        colorPalette: ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'],
+        
+        openAddModal() {
+            this.editMode = false;
+            this.resetForm();
+            this.showModal = true;
+        },
+        
+        openEditModal(id, name, description, duration, price, color, is_online, is_public, requires_deposit, deposit_amount) {
+            this.editMode = true;
+            this.editServiceId = id;
+            this.formData = {
+                name: name,
+                description: description || '',
+                duration: duration,
+                price: price,
+                color: color,
+                is_online: is_online,
+                is_public: is_public,
+                requires_deposit: requires_deposit,
+                deposit_amount: deposit_amount || 0
+            };
+            this.showModal = true;
+        },
+        
+        closeModal() {
+            this.showModal = false;
+            setTimeout(() => this.resetForm(), 300);
+        },
+        
+        resetForm() {
+            this.formData = {
+                name: '',
+                description: '',
+                duration: 30,
+                price: 0,
+                color: '#3b82f6',
+                is_online: false,
+                is_public: true,
+                requires_deposit: false,
+                deposit_amount: 0
+            };
+        },
+        
+        deleteService(id, name) {
+            if (confirm(`"${name}" hizmetini silmek istediğinizden emin misiniz?`)) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = `/dashboard/services/delete/${id}`;
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+    }
+}
+</script>
+{% endblock %}
